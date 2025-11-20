@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Voices Profit Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card-bg: #151821;
+      --accent: #4af2a1;
+      --accent-soft: rgba(74, 242, 161, 0.15);
+      --text-main: #f4f4f4;
+      --text-muted: #a0a4b8;
+      --danger: #ff4f6d;
+      --success: #4af2a1;
+      --border: #262a3a;
+      --input-bg: #1b1f2b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b2340 0, #05060a 55%);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: linear-gradient(145deg, #10121a 0%, #141826 40%, #10121a 100%);
+      border-radius: 18px;
+      padding: 24px 24px 20px;
+      box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.03);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: baseline;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0;
+      letter-spacing: 0.03em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: 1px solid var(--accent-soft);
+      background: radial-gradient(circle at top left, var(--accent-soft), transparent 55%);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px 16px;
+      margin-top: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      padding-right: 52px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(74, 242, 161, 0.35);
+      background: #1e2230;
+    }
+
+    .suffix {
+      position: absolute;
+      right: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .weights {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .weights span {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+      padding: 3px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: radial-gradient(circle at top left, #64ffd0, #2ed88e);
+      color: #020308;
+      box-shadow:
+        0 6px 18px rgba(61, 255, 190, 0.3),
+        0 0 0 1px rgba(0, 0, 0, 0.5);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+      box-shadow:
+        0 9px 24px rgba(61, 255, 190, 0.36),
+        0 0 0 1px rgba(0, 0, 0, 0.6);
+    }
+
+    button:active {
+      transform: translateY(0);
+      filter: brightness(0.97);
+      box-shadow:
+        0 4px 12px rgba(61, 255, 190, 0.25),
+        0 0 0 1px rgba(0, 0, 0, 0.7);
+    }
+
+    .results {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      align-items: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .ev {
+      color: var(--accent);
+    }
+
+    .profit-positive {
+      color: var(--success);
+    }
+
+    .profit-negative {
+      color: var(--danger);
+    }
+
+    .status-pill {
+      justify-self: flex-start;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pill span {
+      font-size: 15px;
+    }
+
+    .status-open {
+      background: rgba(74, 242, 161, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(74, 242, 161, 0.4);
+    }
+
+    .status-sell {
+      background: rgba(255, 79, 109, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(255, 79, 109, 0.45);
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 600px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div>
+        <h1>Voices EV Calculator</h1>
+        <p class="subtitle">
+          Вводишь цены Voices в диванах и цену дивана в хаосах — я скажу, выгодно ли открывать.
+        </p>
+      </div>
+      <div class="badge">Weights: 670 / 300 / 25 / 5</div>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label for="divPrice">Цена 1 Divine в хаосах</label>
+        <div class="input-wrap">
+          <input id="divPrice" type="number" min="0" step="0.1" value="130" />
+          <span class="suffix">chaos</span>
+        </div>
+        <div class="hint">например, 130c</div>
+      </div>
+
+      <div class="field">
+        <label for="price1Div">Voices на 1 пассивку (в диванах)</label>
+        <div class="input-wrap">
+          <input id="price1Div" type="number" min="0" step="0.1" value="459" />
+          <span class="suffix">div</span>
+        </div>
+        <div class="hint">пример: 1 mirror ≈ 459 div</div>
+      </div>
+
+      <div class="field">
+        <label for="price3Div">Voices на 3 пассивки (в диванах)</label>
+        <div class="input-wrap">
+          <input id="price3Div" type="number" min="0" step="0.1" value="53" />
+          <span class="suffix">div</span>
+        </div>
+        <div class="hint">например, 53 div</div>
+      </div>
+
+      <div class="field">
+        <label for="price5Div">Voices на 5 пассивок (в диванах)</label>
+        <div class="input-wrap">
+          <input id="price5Div" type="number" min="0" step="0.01" value="0.05" />
+          <span class="suffix">div</span>
+        </div>
+        <div class="hint">примерно 0.05 div (5–7c)</div>
+      </div>
+
+      <div class="field">
+        <label for="price7Div">Voices на 7 пассивок (в диванах)</label>
+        <div class="input-wrap">
+          <input id="price7Div" type="number" min="0" step="0.01" value="0" />
+          <span class="suffix">div</span>
+        </div>
+        <div class="hint">обычно ≈ 0</div>
+      </div>
+
+      <div class="field">
+        <label for="priceClosed">Цена закрытого Voices (в хаосах)</label>
+        <div class="input-wrap">
+          <input id="priceClosed" type="number" min="0" step="1" value="460" />
+          <span class="suffix">chaos</span>
+        </div>
+        <div class="hint">за сколько ты реально продаёшь</div>
+      </div>
+    </div>
+
+    <div class="weights">
+      <span>Шанс 1-пасс: 0.5% (5 / 1000)</span>
+      <span>Шанс 3-пасс: 2.5% (25 / 1000)</span>
+      <span>Шанс 5-пасс: 30% (300 / 1000)</span>
+      <span>Шанс 7-пасс: 67% (670 / 1000)</span>
+    </div>
+
+    <div class="actions">
+      <button type="button" onclick="calculateEV()">Рассчитать</button>
+      <div class="footer-note">
+        EV и профит считаются в хаосах. Это матожидание, а не гарантия дропа 🙂
+      </div>
+    </div>
+
+    <div class="results">
+      <div>
+        <div class="stat-label">Матожидание (EV) открытия</div>
+        <div class="stat-value ev" id="evValue">—</div>
+      </div>
+      <div>
+        <div class="stat-label">Профит vs продажа закрытого</div>
+        <div class="stat-value" id="profitValue">—</div>
+      </div>
+      <div>
+        <div id="statusPill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function formatChaos(value) {
+      if (isNaN(value)) return "—";
+      return value.toFixed(1).replace(".", ",") + " c";
+    }
+
+    function calculateEV() {
+      const divPrice = parseFloat(document.getElementById("divPrice").value) || 0;
+
+      const price1Div = parseFloat(document.getElementById("price1Div").value) || 0;
+      const price3Div = parseFloat(document.getElementById("price3Div").value) || 0;
+      const price5Div = parseFloat(document.getElementById("price5Div").value) || 0;
+      const price7Div = parseFloat(document.getElementById("price7Div").value) || 0;
+
+      const priceClosed = parseFloat(document.getElementById("priceClosed").value) || 0;
+
+      // Конверт в хаосы
+      const price1 = price1Div * divPrice;
+      const price3 = price3Div * divPrice;
+      const price5 = price5Div * divPrice;
+      const price7 = price7Div * divPrice;
+
+      // Вероятности по весам 670 / 300 / 25 / 5
+      const p1 = 5 / 1000;
+      const p3 = 25 / 1000;
+      const p5 = 300 / 1000;
+      const p7 = 670 / 1000;
+
+      const ev =
+        p1 * price1 +
+        p3 * price3 +
+        p5 * price5 +
+        p7 * price7;
+
+      const profit = ev - priceClosed;
+
+      const evEl = document.getElementById("evValue");
+      const profitEl = document.getElementById("profitValue");
+      const statusPill = document.getElementById("statusPill");
+
+      evEl.textContent = formatChaos(ev);
+
+      if (profit > 0) {
+        profitEl.textContent = "+" + formatChaos(profit);
+        profitEl.className = "stat-value profit-positive";
+        statusPill.innerHTML =
+          '<div class="status-pill status-open"><span>✅</span> ОКУПАЕТСЯ ОТКРЫВАТЬ</div>';
+      } else if (profit < 0) {
+        profitEl.textContent = formatChaos(profit);
+        profitEl.className = "stat-value profit-negative";
+        statusPill.innerHTML =
+          '<div class="status-pill status-sell"><span>💰</span> ЛУЧШЕ ПРОДАВАТЬ ЗАКРЫТЫМ</div>';
+      } else {
+        profitEl.textContent = "0 c";
+        profitEl.className = "stat-value";
+        statusPill.innerHTML =
+          '<div class="status-pill"><span>⚖️</span> БРЕЙК-ИВЕН</div>';
+      }
+    }
+
+    // Авторасчёт при загрузке
+    window.addEventListener("load", calculateEV);
+  </script>
+</body>
+</html>
